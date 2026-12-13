@@ -1,0 +1,13 @@
+{
+  "scenario_name": "Battery-powered AI doorbell / security camera",
+  "classification": "USER-DEFINED DESIGN ASSUMPTIONS - NOT INDUSTRY STANDARDS",
+  "min_accuracy_pct": 80.0,
+  "max_latency_p95_ms": 100.0,
+  "min_battery_days": 14.0,
+  "min_thermal_margin_c": 10.0,
+  "required_security_capabilities": 7,
+  "battery_capacity_wh_nominal": 12.0,
+  "usable_battery_fraction": 0.80,
+  "events_per_day": 200,
+  "measurement_boundary": "complete product electronics board/system; all architecture event energy and standby-power values are synthetic"
+}
