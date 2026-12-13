@@ -1,0 +1,4 @@
+architecture,synthetic_score,battery_days,average_power_mw,gate_status,observed_failures_per_million_hours,ci95_lower,ci95_upper,evidence_class
+MCU plus NPU,76.0,18.045,22.167,PASS,357.143,9.042,1989.873,ILLUSTRATIVE_SYNTHETIC
+MCU-only,62.0,14.044,28.481,FAIL,454.545,11.508,2532.565,ILLUSTRATIVE_SYNTHETIC
+Application processor,61.0,3.084,129.722,FAIL,0.0,0.0,4098.755,ILLUSTRATIVE_SYNTHETIC
