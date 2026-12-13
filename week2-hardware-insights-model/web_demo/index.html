@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HIEM | Hardware Insight Execution Model</title>
+<style>
+:root{font-family:Inter,Segoe UI,Arial,sans-serif;color:#172b40;background:#f3f7fa}
+*{box-sizing:border-box}body{margin:0}.head{background:#102b43;color:#fff;padding:26px max(20px,calc((100% - 1120px)/2))}
+.head small{color:#82d7cf;font-weight:800;letter-spacing:1px}.head h1{margin:7px 0}.head p{color:#c5d4df;max-width:780px}
+main{max-width:1120px;margin:22px auto;padding:0 16px}.note{background:#fff7e7;border:1px solid #e5c87e;padding:13px 15px;border-radius:10px;margin-bottom:16px;color:#6d4b13}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card{background:white;border:1px solid #dce5ec;border-radius:12px;padding:16px;box-shadow:0 5px 18px #16334a0d}
+.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:13px 0}.field label{display:block;font-size:12px;font-weight:700;color:#50657a;margin-bottom:4px}.field input{width:100%;padding:9px;border:1px solid #cbd8e2;border-radius:8px}
+button{padding:9px 13px;border:0;border-radius:8px;background:#12324e;color:white;font-weight:700;cursor:pointer;margin:4px 5px 4px 0}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}th,td{text-align:left;padding:10px;border-bottom:1px solid #e3eaf0}th{background:#eef4f7;color:#455d71}
+.good{color:#11734d;font-weight:800}.bad{color:#b23b44;font-weight:800}.sub{font-size:12px;color:#65798b}.score{font-size:26px;font-weight:850}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}table{font-size:11px}th,td{padding:7px}}
+</style></head>
+<body>
+<header class="head"><small>ELECTROSEARCH INTELLIGENCE · WEEK 2 PROTOTYPE</small><h1>Hardware Insight Execution Model</h1><p>Scenario screening of performance, energy, reliability exposure and integration for a battery-powered edge-AI doorbell or consumer camera.</p></header>
+<main>
+<div class="note"><b>Evidence warning:</b> all architecture measurements and field exposure values in this demo are synthetic teaching inputs. They are not real devices, measured silicon results, certified reliability data or product recommendations.</div>
+<section class="grid">
+<div class="card"><div class="sub">Two-stage decision logic</div><h3>1. Requirement gates</h3><p>Accuracy, p95 latency, battery autonomy, thermal margin and security coverage.</p><h3>2. Weighted trade-off</h3><p>Performance 25%, energy 25%, reliability readiness 20%, integration 15%, supply feasibility 15%.</p></div>
+<div class="card"><div class="sub">User-defined scenario assumptions</div><h3>Battery and workload</h3><div class="controls">
+<div class="field"><label for="events">Events / day</label><input id="events" type="number" value="200" min="0"></div>
+<div class="field"><label for="battery">Battery Wh</label><input id="battery" type="number" value="12" min=".1" step=".1"></div>
+<div class="field"><label for="usable">Usable fraction</label><input id="usable" type="number" value=".8" min=".1" max="1" step=".01"></div>
+<div class="field"><label for="days">Minimum days</label><input id="days" type="number" value="14" min="0"></div>
+<div class="field"><label for="latency">Maximum p95 ms</label><input id="latency" type="number" value="100" min="1"></div>
+<div class="field"><label for="thermal">Minimum thermal margin °C</label><input id="thermal" type="number" value="10" min="0"></div>
+</div><button id="run">Recalculate</button><button id="export">Export JSON</button></div>
+<div class="card"><div class="sub">Model guardrails</div><h3>Evidence confidence</h3><p>Scenario confidence stays LOW. Public benchmarks are kept outside the scenario ranking until workload, model, accuracy, software and measurement boundaries are comparable.</p><h3>Reliability caution</h3><p>A zero-failure observation does not prove a zero failure rate. A small exposure period produces a wide upper confidence interval.</p></div>
+</section>
+<section class="card" style="margin-top:15px"><h2>Architecture comparison</h2><p class="sub">Whole-board event energy and standby power are separate from accelerator-only inference energy.</p><div style="overflow-x:auto"><table><thead><tr><th>Profile</th><th>Accuracy</th><th>p95 ms</th><th>Standby mW</th><th>Event J</th><th>Battery days</th><th>Fit score</th><th>Gates</th></tr></thead><tbody id="rows"></tbody></table></div><div id="decision" class="sub" style="margin-top:12px"></div></section>
+<section class="card" style="margin-top:15px"><h2>Interpretation</h2><p id="explain" class="sub">Run the scenario to see the calculated trade-offs.</p><p class="sub">Average power = standby power + (event energy × events/day ÷ 86,400). Battery days = usable battery Wh ÷ average power W ÷ 24. This first-order model excludes battery aging, temperature derating, radio retries, self-discharge and cut-off voltage.</p></section>
+<p class="sub" style="text-align:center;margin:22px">HIEM v1.0 · Local browser demo · No data sent to a server · Not a certification or procurement tool.</p>
+</main>
+<script>
+const profiles=[
+{id:"A",name:"MCU-only",accuracy:81,p95:112,standby:.022,event:2.8,thermal:7,security:6,ratings:[2,4,2,4,4]},
+{id:"B",name:"MCU plus NPU",accuracy:84,p95:38,standby:.018,event:1.8,thermal:19,security:7,ratings:[4,4,3,4,4]},
+{id:"C",name:"Application processor",accuracy:88,p95:22,standby:.120,event:4.2,thermal:17,security:6,ratings:[5,2,2,3,3]}
+];
+const weights=[25,25,20,15,15];let last=[];
+function val(id){return Number(document.getElementById(id).value)}
+function calculate(){
+ const events=val("events"), battery=val("battery"), usable=val("usable"), days=val("days"), latency=val("latency"), thermal=val("thermal");
+ if([events,battery,usable,days,latency,thermal].some(x=>!Number.isFinite(x)||x<0)||usable>1||battery===0){alert("Enter valid non-negative scenario values; usable fraction must be at most 1.");return;}
+ last=profiles.map(p=>{
+  const pAvg=p.standby+(p.event*events/86400), autonomy=battery*usable/pAvg/24;
+  const score=p.ratings.reduce((a,r,i)=>a+r/5*weights[i],0);
+  const gates=[p.accuracy>=80,p.p95<=latency,autonomy>=days,p.thermal>=thermal,p.security>=7];
+  return {...p,pAvg,autonomy,score,gates,pass:gates.every(Boolean)};
+ }).sort((a,b)=>b.score-a.score);
+ document.getElementById("rows").innerHTML=last.map(p=>`<tr><td><b>${p.name}</b><div class="sub">Synthetic profile ${p.id}</div></td><td>${p.accuracy}%</td><td>${p.p95}</td><td>${(p.standby*1000).toFixed(1)}</td><td>${p.event.toFixed(2)}</td><td>${p.autonomy.toFixed(1)}</td><td>${p.score.toFixed(1)}</td><td class="${p.pass?"good":"bad"}">${p.pass?"PASS":"FAIL"}</td></tr>`).join("");
+ const winner=last.find(p=>p.pass);
+ document.getElementById("decision").textContent=winner?"Highest-scoring gate-passing scenario: "+winner.name+". This is a synthetic result, not a hardware recommendation.":"No synthetic architecture passes every current gate.";
+ document.getElementById("explain").textContent=last.map(p=>p.name+": average system power "+(p.pAvg*1000).toFixed(2)+" mW; estimated autonomy "+p.autonomy.toFixed(1)+" days; gate checks "+p.gates.filter(Boolean).length+"/5.").join(" ");
+}
+document.getElementById("run").addEventListener("click",calculate);
+document.getElementById("export").addEventListener("click",()=>{
+ const blob=new Blob([JSON.stringify({classification:"SYNTHETIC SCENARIO - NOT MEASURED HARDWARE",inputs:{eventsPerDay:val("events"),batteryWh:val("battery"),usableFraction:val("usable"),minimumDays:val("days"),maximumP95ms:val("latency"),minimumThermalMarginC:val("thermal")},weights,results:last},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="hiem-scenario-output.json";a.click();URL.revokeObjectURL(url);
+});
+calculate();
+</script></body></html>
