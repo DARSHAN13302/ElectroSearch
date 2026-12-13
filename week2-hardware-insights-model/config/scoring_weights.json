@@ -1,0 +1,19 @@
+{
+  "model_version": "1.0.0",
+  "status": "PROPOSED TEACHING MODEL - NOT EMPIRICALLY CALIBRATED",
+  "criteria": {
+    "performance": 25,
+    "energy": 25,
+    "reliability_readiness": 20,
+    "integration": 15,
+    "supply_feasibility": 15
+  },
+  "scenarios": {
+    "balanced": {"performance": 25, "energy": 25, "reliability_readiness": 20, "integration": 15, "supply_feasibility": 15},
+    "performance_led": {"performance": 40, "energy": 15, "reliability_readiness": 15, "integration": 15, "supply_feasibility": 15},
+    "battery_led": {"performance": 15, "energy": 40, "reliability_readiness": 20, "integration": 15, "supply_feasibility": 10},
+    "field_reliability_led": {"performance": 15, "energy": 15, "reliability_readiness": 35, "integration": 20, "supply_feasibility": 15}
+  },
+  "formula": "sum((rating_i / 5) * weight_i)",
+  "rating_scale": "1 = unacceptable/unproven; 2 = weak or major unknowns; 3 = plausible but important gaps; 4 = strong evidence within defined use case; 5 = replicated evidence meeting agreed system requirements"
+}
