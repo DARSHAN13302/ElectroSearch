@@ -1,0 +1,8 @@
+# Required for the calculation engine and exact Poisson confidence intervals
+scipy>=1.11
+
+# Used to regenerate charts and diagrams
+matplotlib>=3.8
+
+# Used to regenerate the Word report
+python-docx>=1.1
