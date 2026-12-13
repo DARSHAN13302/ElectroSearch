@@ -1,0 +1,15 @@
+{
+  "reference_id": "PUB-MLPERF-TINY-V1.4-VWW-ASYGN-COLIBRI",
+  "source_class": "PUBLIC_PUBLISHED_BENCHMARK_SIGNAL",
+  "publisher": "MLCommons",
+  "publication_date": "July 2026",
+  "benchmark": "MLPerf Tiny v1.4",
+  "workload": "Visual Wake Words (VWW)",
+  "input_shape": "96x96 image",
+  "quality_target": "at least 80% accuracy on official test set",
+  "reported_example": "ASYGN ColibriNPU",
+  "reported_energy_per_inference_uj": 22.2,
+  "metrics_measured_by_suite": ["accuracy", "latency", "energy per inference"],
+  "comparability_note": "Public benchmark data is kept outside the synthetic architecture ranking. Read the official artefacts and verify device configuration, workload split, software and measurement boundary before making direct comparisons.",
+  "url": "https://mlcommons.org/2026/07/mlperf-tiny-v1-4-results/"
+}
